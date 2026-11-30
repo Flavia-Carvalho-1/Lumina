@@ -11,3 +11,16 @@ export function Campo({ label, obrigatorio, dica, children }) {
     </label>
   );
 }
+
+export function RodapeBotoes({ onCancelar, textoPrincipal, carregando, perigo }) {
+  return (
+    <div className="rodape-botoes">
+      <button type="button" className="btn" onClick={onCancelar}>
+        Cancelar
+      </button>
+      <button type="submit" className={perigo ? "btn btn-perigo" : "btn btn-primario"} disabled={carregando}>
+        {carregando ? "Aguarde..." : textoPrincipal}
+      </button>
+    </div>
+  );
+}
