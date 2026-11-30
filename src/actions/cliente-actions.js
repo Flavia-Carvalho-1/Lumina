@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { getSessionProfile, reautenticar } from "@/lib/auth";
 import {
   apenasDigitos,
   cnpjValido,
@@ -26,4 +28,40 @@ function validarCampos(d) {
   if (!instagramValido(normalizarInstagram(d.instagram))) return "Informe um usuário de Instagram válido.";
   if (!d.endereco.trim()) return "Informe o endereço completo.";
   return null;
+}
+
+export async function criarCliente(formData) {
+  const sessao = await getSessionProfile();
+  if (!sessao) return { ok: false, erro: "Sessão expirada. Entre novamente." };
+
+  const tipo = String(formData.get("tipo_pessoa") ?? "");
+  const documento = apenasDigitos(String(formData.get("documento") ?? ""));
+  const campos = lerCamposComuns(formData);
+
+  if (tipo !== "PF" && tipo !== "PJ") return { ok: false, erro: "Tipo de pessoa inválido." };
+  if (tipo === "PF" && !cpfValido(documento)) return { ok: false, erro: "CPF inválido." };
+  if (tipo === "PJ" && !cnpjValido(documento)) return { ok: false, erro: "CNPJ inválido." };
+
+  const erro = validarCampos(campos);
+  if (erro) return { ok: false, erro };
+
+  const { error } = await sessao.supabase.from("clientes").insert({
+    tipo_pessoa: tipo,
+    nome: campos.nome.trim(),
+    documento,
+    email: campos.email.trim().toLowerCase(),
+    telefone: campos.telefone,
+    instagram: normalizarInstagram(campos.instagram),
+    endereco: campos.endereco.trim(),
+    criado_por: sessao.user.id,
+  });
+
+  if (error) {
+
+    if (error.code === "23505") return { ok: false, erro: "Já existe um cliente com este CPF/CNPJ." };
+    return { ok: false, erro: "Não foi possível cadastrar o cliente." };
+  }
+
+  revalidatePath("/clientes");
+  return { ok: true };
 }
