@@ -82,3 +82,32 @@ export async function consultarCnpj(cnpj) {
     return { erro: "Não foi possível consultar o CNPJ agora." };
   }
 }
+
+export async function editarCliente(formData) {
+  const sessao = await getSessionProfile();
+  if (!sessao) return { ok: false, erro: "Sessão expirada. Entre novamente." };
+
+  const id = String(formData.get("id") ?? "");
+
+  const campos = lerCamposComuns(formData);
+  const erro = validarCampos(campos);
+  if (erro) return { ok: false, erro };
+
+  const { error } = await sessao.supabase
+    .from("clientes")
+    .update({
+      nome: campos.nome.trim(),
+      email: campos.email.trim().toLowerCase(),
+      telefone: campos.telefone,
+      instagram: normalizarInstagram(campos.instagram),
+      endereco: campos.endereco.trim(),
+
+    })
+    .eq("id", id);
+
+  if (error) return { ok: false, erro: "Não foi possível salvar as alterações." };
+
+  revalidatePath("/clientes");
+  revalidatePath(`/clientes/${id}`);
+  return { ok: true };
+}
