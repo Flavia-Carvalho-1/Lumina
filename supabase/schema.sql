@@ -60,3 +60,20 @@ end; $$;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+create or replace function public.proteger_colunas_profiles() returns trigger
+language plpgsql as $$
+begin
+  if not public.is_admin() then
+    if new.role is distinct from old.role
+       or new.status is distinct from old.status
+       or new.email is distinct from old.email then
+      raise exception 'Apenas administradores podem alterar nível, status ou e-mail.';
+    end if;
+  end if;
+  return new;
+end; $$;
+
+create trigger trg_proteger_profiles
+  before update on public.profiles
+  for each row execute function public.proteger_colunas_profiles();
