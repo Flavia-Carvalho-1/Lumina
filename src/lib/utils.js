@@ -36,3 +36,15 @@ export function iniciais(nome) {
   const ultima = partes.length > 1 ? partes[partes.length - 1][0] : "";
   return (primeira + ultima).toUpperCase();
 }
+
+export function cpfValido(valor) {
+  const c = apenasDigitos(valor);
+  if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false;
+  const calcularDigito = (base, pesoInicial) => {
+    let soma = 0;
+    for (let i = 0; i < base.length; i++) soma += Number(base[i]) * (pesoInicial - i);
+    const resto = (soma * 10) % 11;
+    return resto === 10 ? 0 : resto;
+  };
+  return calcularDigito(c.slice(0, 9), 10) === Number(c[9]) && calcularDigito(c.slice(0, 10), 11) === Number(c[10]);
+}
