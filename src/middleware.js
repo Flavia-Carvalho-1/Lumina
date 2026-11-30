@@ -1,0 +1,45 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse } from "next/server";
+
+export async function middleware(request) {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(cookiesParaGravar) {
+          cookiesParaGravar.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesParaGravar.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
+    }
+  );
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const caminho = request.nextUrl.pathname;
+  const naTelaDeLogin = caminho.startsWith("/login");
+
+  if (!user && !naTelaDeLogin) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
+  if (user && naTelaDeLogin) {
+    return NextResponse.redirect(new URL("/clientes", request.url));
+  }
+
+  if (user && caminho.startsWith("/funcionarios")) {
+    const { data: profile } = await supabase.from("profiles").select("role,status").eq("id", user.id).single();
+    if (!profile || profile.role !== "admin" || profile.status !== "ativo") {
+      return NextResponse.redirect(new URL("/clientes", request.url));
+    }
+  }
+
+  return response;
+}
