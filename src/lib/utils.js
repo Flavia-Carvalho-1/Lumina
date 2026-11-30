@@ -26,3 +26,5 @@ export function mascararTelefone(v) {
 }
 
 export const formatarDocumento = (doc, tipo) => (tipo === "PF" ? mascararCPF(doc) : mascararCNPJ(doc));
+
+export const normalizarInstagram = (v) => "@" + v.trim().replace(/^@+/, "");
