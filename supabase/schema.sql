@@ -90,3 +90,7 @@ end; $$;
 create trigger trg_proteger_clientes
   before update on public.clientes
   for each row execute function public.proteger_colunas_clientes();
+
+alter table public.profiles enable row level security;
+alter table public.clientes enable row level security;
+alter table public.status_logs enable row level security;
