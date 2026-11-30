@@ -48,3 +48,15 @@ export function cpfValido(valor) {
   };
   return calcularDigito(c.slice(0, 9), 10) === Number(c[9]) && calcularDigito(c.slice(0, 10), 11) === Number(c[10]);
 }
+
+export function cnpjValido(valor) {
+  const c = apenasDigitos(valor);
+  if (c.length !== 14 || /^(\d)\1{13}$/.test(c)) return false;
+  const calcularDigito = (base) => {
+    const pesos = base.length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const soma = base.split("").reduce((acc, n, i) => acc + Number(n) * pesos[i], 0);
+    const resto = soma % 11;
+    return resto < 2 ? 0 : 11 - resto;
+  };
+  return calcularDigito(c.slice(0, 12)) === Number(c[12]) && calcularDigito(c.slice(0, 13)) === Number(c[13]);
+}
