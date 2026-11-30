@@ -28,3 +28,11 @@ export function mascararTelefone(v) {
 export const formatarDocumento = (doc, tipo) => (tipo === "PF" ? mascararCPF(doc) : mascararCNPJ(doc));
 
 export const normalizarInstagram = (v) => "@" + v.trim().replace(/^@+/, "");
+
+export function iniciais(nome) {
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  if (partes.length === 0) return "?";
+  const primeira = partes[0][0];
+  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : "";
+  return (primeira + ultima).toUpperCase();
+}
