@@ -65,3 +65,20 @@ export async function criarCliente(formData) {
   revalidatePath("/clientes");
   return { ok: true };
 }
+
+export async function consultarCnpj(cnpj) {
+  const sessao = await getSessionProfile();
+  if (!sessao) return { erro: "Sessão expirada." };
+
+  const digitos = apenasDigitos(cnpj);
+  if (!cnpjValido(digitos)) return { erro: "CNPJ inválido." };
+
+  try {
+
+    const dados = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digitos}`).then((res) => res.json());
+
+    return dados.razao_social ? { nome: dados.razao_social } : { erro: "CNPJ não encontrado." };
+  } catch {
+    return { erro: "Não foi possível consultar o CNPJ agora." };
+  }
+}
