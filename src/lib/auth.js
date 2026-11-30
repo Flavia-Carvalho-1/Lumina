@@ -18,3 +18,8 @@ export async function getSessionProfile() {
 
   return { supabase, user, profile };
 }
+
+export async function reautenticar(supabase, email, senha) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
+  return !error;
+}
