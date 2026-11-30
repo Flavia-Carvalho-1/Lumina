@@ -8,3 +8,13 @@ export function BadgeStatus({ status }) {
 export function Avatar({ nome, grande }) {
   return <span className={grande ? "avatar grande" : "avatar"}>{iniciais(nome)}</span>;
 }
+
+export function MensagemErro({ texto }) {
+  if (!texto) return null;
+  return (
+    <p role="alert" className="erro">
+      {texto}
+    </p>
+  );
+}
+
