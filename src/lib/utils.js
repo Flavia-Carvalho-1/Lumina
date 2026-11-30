@@ -60,3 +60,6 @@ export function cnpjValido(valor) {
   };
   return calcularDigito(c.slice(0, 12)) === Number(c[12]) && calcularDigito(c.slice(0, 13)) === Number(c[13]);
 }
+
+export const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+export const instagramValido = (v) => /^@[A-Za-z0-9._]{1,30}$/.test(v);
