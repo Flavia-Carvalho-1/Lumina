@@ -109,3 +109,8 @@ create policy "clientes_insert" on public.clientes for insert to authenticated
   with check (public.is_active_user() and criado_por = auth.uid());
 create policy "clientes_update" on public.clientes for update to authenticated
   using (public.is_active_user()) with check (public.is_active_user());
+
+create policy "logs_select_admin" on public.status_logs for select to authenticated
+  using (public.is_admin());
+create policy "logs_insert" on public.status_logs for insert to authenticated
+  with check (public.is_active_user() and alterado_por = auth.uid());
