@@ -24,3 +24,5 @@ export function mascararTelefone(v) {
   if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
+
+export const formatarDocumento = (doc, tipo) => (tipo === "PF" ? mascararCPF(doc) : mascararCNPJ(doc));
