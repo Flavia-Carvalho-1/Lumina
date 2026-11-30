@@ -77,3 +77,16 @@ end; $$;
 create trigger trg_proteger_profiles
   before update on public.profiles
   for each row execute function public.proteger_colunas_profiles();
+
+create or replace function public.proteger_colunas_clientes() returns trigger
+language plpgsql as $$
+begin
+  if new.tipo_pessoa is distinct from old.tipo_pessoa or new.documento is distinct from old.documento then
+    raise exception 'Tipo de pessoa e documento não podem ser alterados.';
+  end if;
+  return new;
+end; $$;
+
+create trigger trg_proteger_clientes
+  before update on public.clientes
+  for each row execute function public.proteger_colunas_clientes();
