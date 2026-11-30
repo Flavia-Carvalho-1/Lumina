@@ -94,3 +94,11 @@ create trigger trg_proteger_clientes
 alter table public.profiles enable row level security;
 alter table public.clientes enable row level security;
 alter table public.status_logs enable row level security;
+
+create policy "profiles_select" on public.profiles for select to authenticated
+  using (public.is_admin() or id = auth.uid());
+create policy "profiles_insert_admin" on public.profiles for insert to authenticated
+  with check (public.is_admin());
+create policy "profiles_update" on public.profiles for update to authenticated
+  using (public.is_admin() or id = auth.uid())
+  with check (public.is_admin() or id = auth.uid());
