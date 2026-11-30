@@ -21,3 +21,13 @@ create table public.clientes (
   criado_por uuid references public.profiles(id),
   created_at timestamptz default now()
 );
+
+create table public.status_logs (
+  id uuid primary key default gen_random_uuid(),
+  entidade text not null check (entidade in ('cliente','funcionario')),
+  registro_id uuid not null,
+  alterado_por uuid not null references public.profiles(id),
+  novo_status text not null check (novo_status in ('ativo','inativo')),
+  justificativa text not null,
+  created_at timestamptz default now()
+);
