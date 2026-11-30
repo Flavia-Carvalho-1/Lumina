@@ -102,3 +102,10 @@ create policy "profiles_insert_admin" on public.profiles for insert to authentic
 create policy "profiles_update" on public.profiles for update to authenticated
   using (public.is_admin() or id = auth.uid())
   with check (public.is_admin() or id = auth.uid());
+
+create policy "clientes_select" on public.clientes for select to authenticated
+  using (public.is_active_user());
+create policy "clientes_insert" on public.clientes for insert to authenticated
+  with check (public.is_active_user() and criado_por = auth.uid());
+create policy "clientes_update" on public.clientes for update to authenticated
+  using (public.is_active_user()) with check (public.is_active_user());
