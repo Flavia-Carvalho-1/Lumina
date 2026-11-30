@@ -111,3 +111,38 @@ export async function editarCliente(formData) {
   revalidatePath(`/clientes/${id}`);
   return { ok: true };
 }
+
+export async function alterarStatusCliente(formData) {
+  const sessao = await getSessionProfile();
+  if (!sessao) return { ok: false, erro: "Sessão expirada. Entre novamente." };
+
+  const id = String(formData.get("id") ?? "");
+  const justificativa = String(formData.get("justificativa") ?? "").trim();
+  const senha = String(formData.get("senha") ?? "");
+
+  if (!justificativa) return { ok: false, erro: "Informe a justificativa." };
+  if (!senha) return { ok: false, erro: "Informe sua senha." };
+
+  const senhaOk = await reautenticar(sessao.supabase, sessao.user.email, senha);
+  if (!senhaOk) return { ok: false, erro: "Senha incorreta." };
+
+  const { data: cliente } = await sessao.supabase.from("clientes").select("status").eq("id", id).single();
+  if (!cliente) return { ok: false, erro: "Cliente não encontrado." };
+  const novoStatus = cliente.status === "ativo" ? "inativo" : "ativo";
+
+  const { error } = await sessao.supabase.from("clientes").update({ status: novoStatus }).eq("id", id);
+  if (error) return { ok: false, erro: "Não foi possível alterar o status." };
+
+  const { error: erroLog } = await sessao.supabase.from("status_logs").insert({
+    entidade: "cliente",
+    registro_id: id,
+    alterado_por: sessao.user.id,
+    novo_status: novoStatus,
+    justificativa,
+  });
+  if (erroLog) return { ok: false, erro: "Status alterado, mas houve falha ao gravar o log." };
+
+  revalidatePath("/clientes");
+  revalidatePath(`/clientes/${id}`);
+  return { ok: true };
+}
