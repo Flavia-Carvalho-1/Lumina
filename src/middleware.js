@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse } from "next/server";
+import { NextResponse } from "next/server"; 
 
 export async function middleware(request) {
-  let response = NextResponse.next({ request });
+  let response = NextResponse.next({ request }); 
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -11,9 +11,9 @@ export async function middleware(request) {
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(cookiesParaGravar) {
-          cookiesParaGravar.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
-          cookiesParaGravar.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          cookiesParaGravar.forEach(({ name, value }) => request.cookies.set(name, value)); 
+          response = NextResponse.next({ request }); 
+          cookiesParaGravar.forEach(({ name, value, options }) => response.cookies.set(name, value, options)); 
         },
       },
     }
@@ -21,27 +21,31 @@ export async function middleware(request) {
 
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser(); 
 
-  const caminho = request.nextUrl.pathname;
-  const naTelaDeLogin = caminho.startsWith("/login");
+  const caminho = request.nextUrl.pathname; 
+  const naTelaDeLogin = caminho.startsWith("/login"); 
 
   if (!user && !naTelaDeLogin) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
   if (user && naTelaDeLogin) {
-    return NextResponse.redirect(new URL("/clientes", request.url));
+    const { data: perfil } = await supabase.from("profiles").select("status").eq("id", user.id).single();
+    if (perfil?.status === "ativo") {
+      return NextResponse.redirect(new URL("/clientes", request.url));
+    }
+    await supabase.auth.signOut(); 
   }
 
   if (user && caminho.startsWith("/funcionarios")) {
     const { data: profile } = await supabase.from("profiles").select("role,status").eq("id", user.id).single();
     if (!profile || profile.role !== "admin" || profile.status !== "ativo") {
-      return NextResponse.redirect(new URL("/clientes", request.url));
+      return NextResponse.redirect(new URL("/clientes", request.url)); 
     }
   }
 
-  return response;
+  return response; 
 }
 
 export const config = {
