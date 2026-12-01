@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import Topbar from "@/components/Topbar";
 import Sidebar from "@/components/Sidebar";
