@@ -60,3 +60,41 @@ export async function editarFuncionario(formData) {
   revalidatePath("/clientes");
   return { ok: true };
 }
+
+export async function alterarStatusFuncionario(formData) {
+  const sessao = await exigirAdmin();
+  if (!sessao) return { ok: false, erro: "Acesso negado." };
+
+  const id = String(formData.get("id") ?? "");
+  const justificativa = String(formData.get("justificativa") ?? "").trim();
+  const senha = String(formData.get("senha") ?? "");
+
+  if (id === sessao.user.id) return { ok: false, erro: "Você não pode desativar a si mesmo." };
+  if (!justificativa) return { ok: false, erro: "Informe a justificativa." };
+  if (!senha) return { ok: false, erro: "Informe sua senha." };
+
+  const senhaOk = await reautenticar(sessao.supabase, sessao.user.email, senha);
+  if (!senhaOk) return { ok: false, erro: "Senha incorreta." };
+
+  const { data: alvo } = await sessao.supabase.from("profiles").select("status").eq("id", id).single();
+  if (!alvo) return { ok: false, erro: "Funcionário não encontrado." };
+  const novoStatus = alvo.status === "ativo" ? "inativo" : "ativo";
+
+  const { error } = await sessao.supabase.from("profiles").update({ status: novoStatus }).eq("id", id);
+  if (error) return { ok: false, erro: "Não foi possível alterar o status." };
+
+  const admin = createAdminClient();
+  await admin.auth.admin.updateUserById(id, { ban_duration: novoStatus === "inativo" ? "876000h" : "none" });
+
+  const { error: erroLog } = await sessao.supabase.from("status_logs").insert({
+    entidade: "funcionario",
+    registro_id: id,
+    alterado_por: sessao.user.id,
+    novo_status: novoStatus,
+    justificativa,
+  });
+  if (erroLog) return { ok: false, erro: "Status alterado, mas houve falha ao gravar o log." };
+
+  revalidatePath("/funcionarios");
+  return { ok: true };
+}
