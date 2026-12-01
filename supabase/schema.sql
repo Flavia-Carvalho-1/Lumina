@@ -1,32 +1,32 @@
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  nome text not null,
-  email text unique not null,
-  cargo text not null,
-  role text not null default 'funcionario' check (role in ('admin','funcionario')),
-  status text not null default 'ativo' check (status in ('ativo','inativo')),
-  created_at timestamptz default now()
+  nome text not null,                                             
+  email text unique not null,                                    
+  cargo text not null,                                           
+  role text not null default 'funcionario' check (role in ('admin','funcionario')), 
+  status text not null default 'ativo' check (status in ('ativo','inativo')),     
+  created_at timestamptz default now()                            
 );
 
 create table public.clientes (
-  id uuid primary key default gen_random_uuid(),
-  tipo_pessoa text not null check (tipo_pessoa in ('PF','PJ')),
-  nome text not null,
-  documento text unique not null,
+  id uuid primary key default gen_random_uuid(),                  
+  tipo_pessoa text not null check (tipo_pessoa in ('PF','PJ')),   
+  nome text not null,                                             
+  documento text unique not null,                                  
   email text not null,
   telefone text not null,
-  instagram text not null,
-  endereco text not null,
+  instagram text not null,                                         
+  endereco text not null,                                          
   status text not null default 'ativo' check (status in ('ativo','inativo')),
-  criado_por uuid references public.profiles(id),
+  criado_por uuid references public.profiles(id),                  
   created_at timestamptz default now()
 );
 
 create table public.status_logs (
   id uuid primary key default gen_random_uuid(),
   entidade text not null check (entidade in ('cliente','funcionario')),
-  registro_id uuid not null,
-  alterado_por uuid not null references public.profiles(id),
+  registro_id uuid not null,                                       
+  alterado_por uuid not null references public.profiles(id),       
   novo_status text not null check (novo_status in ('ativo','inativo')),
   justificativa text not null,
   created_at timestamptz default now()
@@ -49,7 +49,7 @@ begin
   insert into public.profiles (id, nome, email, cargo, role)
   values (
     new.id,
-    coalesce(new.raw_user_meta_data->>'nome', split_part(new.email, '@', 1)),
+    coalesce(new.raw_user_meta_data->>'nome', split_part(new.email, '@', 1)), 
     new.email,
     coalesce(new.raw_user_meta_data->>'cargo', 'Atendimento'),
     coalesce(new.raw_user_meta_data->>'role', 'funcionario')
@@ -64,6 +64,11 @@ create trigger on_auth_user_created
 create or replace function public.proteger_colunas_profiles() returns trigger
 language plpgsql as $$
 begin
+
+  if auth.uid() is null then
+    return new;
+  end if;
+
   if not public.is_admin() then
     if new.role is distinct from old.role
        or new.status is distinct from old.status
