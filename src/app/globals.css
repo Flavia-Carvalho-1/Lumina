@@ -696,3 +696,9 @@ td {
   .conteudo { padding-left: 16px; padding-right: 16px; }
   .saudacao { display: none; }
 }
+
+@media (max-width: 640px) {
+  .grade-2, .info-grade, .tipo-opcoes { grid-template-columns: 1fr; }
+  .titulo { font-size: 28px; }
+}
+
