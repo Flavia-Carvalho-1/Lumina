@@ -39,3 +39,24 @@ export async function criarFuncionario(formData) {
   revalidatePath("/funcionarios");
   return { ok: true };
 }
+
+export async function editarFuncionario(formData) {
+  const sessao = await exigirAdmin();
+  if (!sessao) return { ok: false, erro: "Acesso negado." };
+
+  const id = String(formData.get("id") ?? "");
+  const nome = String(formData.get("nome") ?? "").trim();
+  const cargo = String(formData.get("cargo") ?? "").trim();
+
+  const role = id === sessao.user.id ? sessao.profile.role : String(formData.get("role") ?? "");
+
+  if (!nome || !cargo) return { ok: false, erro: "Preencha nome e cargo." };
+  if (role !== "admin" && role !== "funcionario") return { ok: false, erro: "Nível de acesso inválido." };
+
+  const { error } = await sessao.supabase.from("profiles").update({ nome, cargo, role }).eq("id", id);
+  if (error) return { ok: false, erro: "Não foi possível salvar as alterações." };
+
+  revalidatePath("/funcionarios");
+  revalidatePath("/clientes");
+  return { ok: true };
+}
