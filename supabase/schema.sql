@@ -119,3 +119,15 @@ create policy "logs_select_admin" on public.status_logs for select to authentica
   using (public.is_admin());
 create policy "logs_insert" on public.status_logs for insert to authenticated
   with check (public.is_active_user() and alterado_por = auth.uid());
+
+grant usage on schema public to anon, authenticated, service_role;
+
+grant select, insert, update on public.profiles    to authenticated;
+grant select, insert, update on public.clientes    to authenticated;
+grant select, insert         on public.status_logs to authenticated;
+
+grant all on all tables in schema public to service_role;
+
+
+grant execute on function public.is_admin()       to authenticated;
+grant execute on function public.is_active_user() to authenticated;
