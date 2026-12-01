@@ -702,3 +702,5 @@ td {
   .titulo { font-size: 28px; }
 }
 
+@media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
+
