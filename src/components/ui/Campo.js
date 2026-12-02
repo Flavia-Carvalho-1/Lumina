@@ -24,3 +24,13 @@ export function RodapeBotoes({ onCancelar, textoPrincipal, carregando, perigo })
     </div>
   );
 }
+
+
+export function MensagemErro({ texto }) {
+  if (!texto) return null;
+  return (
+    <p role="alert" className="erro">
+      {texto}
+    </p>
+  );
+}
