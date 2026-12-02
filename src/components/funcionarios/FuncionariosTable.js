@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import { Pencil, Plus, Power, RotateCcw, Search } from "lucide-react";
 import { Avatar, BadgeStatus } from "@/components/ui/Badges";

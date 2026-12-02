@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import { Lock, Power, RotateCcw } from "lucide-react";
 import { Campo, MensagemErro, RodapeBotoes } from "./Campo";

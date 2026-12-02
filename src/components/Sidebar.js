@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, LogOut, UserCog, UserPlus } from "lucide-react";
