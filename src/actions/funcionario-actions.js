@@ -30,6 +30,7 @@ export async function criarFuncionario(formData) {
     password: senha,
     email_confirm: true,
     user_metadata: { nome, cargo, role },
+    app_metadata: { precisa_trocar_senha: true },
   });
 
   if (error) {

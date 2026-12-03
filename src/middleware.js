@@ -25,6 +25,16 @@ export async function middleware(request) {
 
   const caminho = request.nextUrl.pathname; 
   const naTelaDeLogin = caminho.startsWith("/login"); 
+  const precisaTrocarSenha = user?.app_metadata?.precisa_trocar_senha === true;
+  const naTelaDePrimeiroAcesso = caminho.startsWith("/primeiro-acesso");
+
+  if (user && precisaTrocarSenha && !naTelaDePrimeiroAcesso) {
+    return NextResponse.redirect(new URL("/primeiro-acesso", request.url));
+  }
+
+  if (user && !precisaTrocarSenha && naTelaDePrimeiroAcesso) {
+    return NextResponse.redirect(new URL("/clientes", request.url));
+  }
 
   if (!user && !naTelaDeLogin) {
     return NextResponse.redirect(new URL("/login", request.url));

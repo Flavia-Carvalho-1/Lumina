@@ -704,3 +704,8 @@ td {
 
 @media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
 
+
+.perfil-pagina { max-width: 720px; display: grid; gap: 24px; }  
+.card-corpo { padding: 24px; }                                  
+.card-corpo h2 { font-size: 18px; }
+.sucesso { background: #ecfdf5; color: #047857; padding: 12px; border-radius: 8px; font-size: 14px; } 

@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, LogOut, UserCog, UserPlus } from "lucide-react";
+import { BarChart3, LogOut, UserCircle, UserCog, UserPlus } from "lucide-react";
 import { logout } from "@/actions/auth-actions";
 export default function Sidebar({ role, aberta, onFechar }) {
   const caminhoAtual = usePathname();
 
   const itens = [{ href: "/clientes", rotulo: "Clientes", Icone: UserPlus }];
   if (role === "admin") itens.push({ href: "/funcionarios", rotulo: "Funcionários", Icone: UserCog });
+  itens.push({ href: "/perfil", rotulo: "Meu perfil", Icone: UserCircle });
 
   return (
 
